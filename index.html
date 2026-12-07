@@ -50,9 +50,10 @@ const LC={A:"А",B:"В",C:"С",E:"Е",H:"Н",K:"К",M:"М",O:"О",P:"Р",T:"Т",
 const cn=c=>{c=(c||"").trim().replace(/[ABCEHKMOPTX]/gi,x=>{const u=LC[x.toUpperCase()];return x==x.toUpperCase()?u:u.toLowerCase()}).replace(/\s+/g," ");const q=c.match(/^05-1943-2\.2-(\d+)(?:[\s-]*КМ)?$/i);return q?"05-1943-2.2-"+q[1]+"-КМ":c};
 const dt=c=>{c=cn(c);const q=S.projects.find(x=>x.c==c);return q&&q.t?q.t:(MODE=="w"?c.split("-").pop()+" сварка м/к":"")};
 const dps=m=>DP[m].map(([c,t,a])=>({c,t,a:a||"",o:""}));
-const mkS=m=>({date:new Date().toLocaleDateString("sv"),ts:"19:00",te:"07:00",obs:"",note:"",bulk:11,projects:dps(m),itr:"",itrList:[...DITR],tasks:[0,1,2,3].map(()=>({p:"",t:"",w:"",k:""})),paste:"",rep:"",crew:[]});
+const mkS=m=>({date:new Date().toLocaleDateString("sv"),ts:"19:00",te:"07:00",obs:"",note:"",bulk:11,projects:dps(m),itr:"",itrList:[...DITR],tasks:[0,1].map(()=>({p:"",t:"",w:"",k:""})),paste:"",rep:"",crew:[]});
 const ld=m=>{const d=mkS(m);try{const x=JSON.parse(lsg(KEYS[m])||null);if(x)Object.assign(d,x)}catch(e){}
  {const seen={};d.projects=d.projects.filter(p=>{p.c=cn(p.c);const o=seen[p.c];if(o){if(!o.t)o.t=p.t;if(!o.a)o.a=p.a;return false}seen[p.c]=p;return true});(d.tasks||[]).forEach(t=>{t.p=cn(t.p)})}
+ while(d.tasks&&d.tasks.length>2){const t=d.tasks[d.tasks.length-1];if(t.p||t.t||t.w||t.k)break;d.tasks.pop()}
  dps(m).forEach(dp=>{const ex=d.projects.find(p=>p.c==dp.c);if(!ex)d.projects.push(dp);else{if(!ex.t)ex.t=dp.t;if(!ex.a)ex.a=dp.a}if(dp.a)d.projects=d.projects.filter(p=>p.c!=dp.a)});
  d.projects.sort((a,b)=>a.c.localeCompare(b.c));d.itrList=[...new Set([...(d.itrList||[]),...DITR])].sort((a,b)=>a.localeCompare(b,"ru"));return d};
 let S=ld(MODE);
@@ -140,8 +141,8 @@ $("#parse").onclick=()=>{try{const tx=norm($("#paste").value),miss=[],off=[],unk
  if(off.length)pr.textContent+=`. Выходной, не добавлены: ${off.join(", ")}`}catch(e){$("#pr").textContent="Ошибка: "+e.message}};
 crew();
 const ORD=["ТХ3","ТХ8","ТХ4","ТХ5"];
-function slot(a){const m={};a.forEach(t=>{const key=t.p.split("-").pop(),o=m[key];if(!o)m[key]={...t};else{o.w=[o.w,t.w].filter(Boolean).join("\n");o.k=(o.k===""&&t.k==="")?"":String((+o.k||0)+(+t.k||0))}});
- const r=Object.keys(m).sort((x,y)=>(ORD.indexOf(x)+1||9)-(ORD.indexOf(y)+1||9)).map(x=>m[x]);while(r.length<4)r.push({p:"",t:"",w:"",k:""});return r}
+function slot(a){const m={};a.forEach(t=>{const key=t.p||("_"+Object.keys(m).length),o=m[key];if(!o)m[key]={...t};else{o.w=[o.w,t.w].filter(Boolean).join("\n");o.k=(o.k===""&&t.k==="")?"":String((+o.k||0)+(+t.k||0))}});
+ const r=Object.keys(m).sort((x,y)=>(ORD.indexOf(x)+1||9)-(ORD.indexOf(y)+1||9)).map(x=>m[x]);while(r.length<2)r.push({p:"",t:"",w:"",k:""});return r}
 function chk(){const k=S.tasks.reduce((a,t)=>a+(+t.k||0),0),o=+S.obs||0,n=S.crew.length,e=$("#chk"),ok=k+o==n;e.textContent=`Заданий: ${k} + наблюдающих: ${o} = ${k+o}; в бригаде: ${n}`+(ok?" ✓":" — не совпадает");e.style.color=ok?"":"#c0392b"}
 $("#prep").onclick=()=>{try{const tx=norm($("#rep").value).replace(/[\t ]+/g," "),a=[];let cur=null;
  tx.split("\n").map(s=>s.trim().replace(/^\d+[.)]\s+(?=\d{2}-\d{4})/,"").replace(/^[•*·]\s*/,"")).filter(Boolean).forEach(s=>{
@@ -213,7 +214,7 @@ $("#addt").onclick=()=>{TGT=null;openP()};$("#cl2").onclick=()=>{TGT=null;$("#ov
 let rst=0;$("#reset").onclick=()=>{const b=$("#reset");
  if(!rst){b.textContent="Нажмите ещё раз — всё очистится";rst=setTimeout(()=>{rst=0;b.textContent="Сбросить и заполнить заново"},4000);return}
  clearTimeout(rst);rst=0;b.textContent="Сбросить и заполнить заново";
- S.tasks=[0,1,2,3].map(()=>({p:"",t:"",w:"",k:"",n:""}));S.crew=[];S.paste="";S.rep="";S.obs="";S.ts="19:00";S.te="07:00";S.date=new Date().toLocaleDateString("sv");save();
+ S.tasks=[0,1].map(()=>({p:"",t:"",w:"",k:"",n:""}));S.crew=[];S.paste="";S.rep="";S.obs="";S.ts="19:00";S.te="07:00";S.date=new Date().toLocaleDateString("sv");save();
  ["paste","rep"].forEach(k=>$("#"+k).value="");["pr","rr","msg"].forEach(k=>$("#"+k).textContent="");
  $("#res").hidden=true;$("#res").replaceChildren();lastFile=null;
  ["date","ts","te","obs","bulk"].forEach(k=>$("#"+k).value=S[k]??"");rt();crew();chk();window.scrollTo(0,0)};
