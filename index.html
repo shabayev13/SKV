@@ -106,6 +106,7 @@ $("#parse").onclick=()=>{try{const tx=norm($("#paste").value),miss=[],off=[],unk
  const meta=s=>/^(Выход|ИТР)/i.test(s)||/чел\.?\s*$/i.test(s)||/^(Монтажник|Газорезчик|Сварщик)\S*\s*[-:]\s*\d+/i.test(s);
  const NMW="(?:[А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?|[А-ЯЁ]\\.\\s?[А-ЯЁ]?\\.?)",NMR=NMW+"(?:\\s+"+NMW+"){0,2}";
  const person=s=>{let m=s.match(/^\d+\s*[.)]\s*([А-ЯЁа-яё][^\d]*?)\s*-\s*(.+)$/);if(m)return{nm:m[1],rest:m[2]};
+  m=s.replace(/^[\s\d.)•*·]+/,"").match(/^([А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?)((?:\s+[А-ЯЁ]\.?(?![а-яё])){0,2})\s*[-–—,]?\s*((?:монт|газор|эгс|свар|мастер|электр)\S*.*)$/i);if(m&&/^\s*\d+\s*[.)]/.test(s)||m&&findEmp([m[1]],"").c.length)return{nm:(m[1]+m[2]).trim(),rest:m[3]};
   m=s.match(new RegExp("^("+NMR+")\\s*-\\s*(.+)$"));if(m&&/^(монт|газор|эгс|свар|мастер)/i.test(m[2]))return{nm:m[1],rest:m[2]};
   m=s.match(new RegExp("^\\d+\\s*[.)]\\s*("+NMR+")\\s*$"));if(m&&findEmp(m[1].split(/\s+/),"").c.length)return{nm:m[1],rest:""};return null};
  const loose=s=>{const t=s.replace(/^[\s\d.)•*·–—-]+/,"").trim();if(!t||/^(\d{2}-\d{4}|Сварщиков|Выход|ИТР)/i.test(t))return[];
@@ -164,7 +165,7 @@ const itrOpen=()=>{$("#ov3").hidden=false;$("#q3").value="";itrPick();$("#q3").f
 $("#itrb").onclick=itrOpen;$("#itra").onclick=itrOpen;$("#cl3").onclick=()=>$("#ov3").hidden=true;$("#q3").oninput=itrPick;itrUI();
 function obmFor(c){const m=(c||"").match(/^05-1943-(3(?:\.\d+)+)\.?-/);return m?({"3.17":"ОБМ1","3.16":"ОБМ2","3.18":"ОБМ2","3.7.2":"ОБМ2"})[m[1]]||"":""}
 function autoObm(){S.tasks.forEach(t=>{const o=obmFor(t.p);if(o&&!/ОБМ\d/.test(t.n||""))t.n=t.n?t.n+"; "+o:o})}
-function done(id,n,miss){autoObm();itrUI();S.tasks.forEach(t=>{const q=S.projects.find(x=>x.c==t.p);if(q&&t.t&&!q.t)q.t=t.t});save();["date","ts","te","obs","bulk"].forEach(k=>$("#"+k).value=S[k]??"");rt();crew();pj();chk();$("#"+id).textContent=(id=="pr"?`Заданий: ${S.tasks.filter(t=>t.p).length}, людей: ${n}`+(n?"":" — фамилии не найдены. Нужен формат «1. Фамилия - ЭГС» под строкой с шифром"):"Отчёт разобран")+(miss.length?`; проверьте: ${miss.join(", ")}`:"")}
+function done(id,n,miss){autoObm();itrUI();S.tasks.forEach(t=>{const q=S.projects.find(x=>x.c==t.p);if(q&&t.t&&!q.t)q.t=t.t});save();["date","ts","te","obs","bulk"].forEach(k=>$("#"+k).value=S[k]??"");rt();crew();pj();chk();$("#"+id).textContent=(id=="pr"?`Заданий: ${S.tasks.filter(t=>t.p).length}, людей: ${n}`+(n?"":""):"Отчёт разобран")+(miss.length?`; проверьте: ${miss.join(", ")}`:"")}
 let lastFile=null;
 function showRes(){const r=$("#res");r.replaceChildren();r.hidden=false;const L=lastFile,msg=$("#msg");
  r.append(h("b",{textContent:"Файл готов: "+L.fn}));
