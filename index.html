@@ -103,24 +103,26 @@ $("#parse").onclick=()=>{try{const tx=norm($("#paste").value),miss=[],off=[],unk
  else{const d1=tx.match(/(\d{2})\.(\d{2})\.(\d{4}|\d{2})\b/);if(d1){const y=d1[3].length==2?"20"+d1[3]:d1[3];S.date=`${y}-${d1[2]}-${d1[1]}`}}
  if(/ночь/i.test(tx)){S.ts="19:00";S.te="07:00"}else if(/день/i.test(tx)){S.ts="07:00";S.te="19:00"}
  const lines=tx.split("\n").map(s=>s.trim()),pn=x=>x.toLowerCase().replace(/[.\s]+$/,"").slice(0,4);
- const meta=s=>/^(Выход|ИТР)/i.test(s)||/чел\.?\s*$/i.test(s)||/^(Монтажник|Газорезчик|Сварщик)\S*\s*[-:]\s*\d+/i.test(s);
+ const meta=s=>/^(Выход|ИТР|Мастер\S*\s*:|М-р\s*:)/i.test(s)||/чел\.?\s*$/i.test(s)||/^(Монтажник|Газорезчик|Сварщик)\S*\s*[-:]\s*\d+/i.test(s);
  const NMW="(?:[А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?|[А-ЯЁ]\\.\\s?[А-ЯЁ]?\\.?)",NMR=NMW+"(?:\\s+"+NMW+"){0,2}";
- const person=s=>{let m=s.match(/^\d+\s*[.)]\s*([А-ЯЁа-яё][^\d]*?)\s*-\s*(.+)$/);if(m)return{nm:m[1],rest:m[2]};
-  m=s.replace(/^[\s\d.)•*·]+/,"").match(/^([А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?)((?:\s+[А-ЯЁ]\.?(?![а-яё])){0,2})\s*[-–—,]?\s*((?:монт|газор|эгс|свар|мастер|электр)\S*.*)$/i);if(m&&/^\s*\d+\s*[.)]/.test(s)||m&&findEmp([m[1]],"").c.length)return{nm:(m[1]+m[2]).trim(),rest:m[3]};
-  m=s.match(new RegExp("^("+NMR+")\\s*-\\s*(.+)$"));if(m&&/^(монт|газор|эгс|свар|мастер)/i.test(m[2]))return{nm:m[1],rest:m[2]};
+ const person=s=>{let m=s.match(/^\d+\s*[.)]\s*([А-ЯЁа-яё][^\d]*?)\s+[-–—]\s*(.+)$/);if(m)return{nm:m[1],rest:m[2]};
+  m=s.replace(/^[\s\d.)•*·]+/,"").match(/^([А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?)((?:\s+[А-ЯЁ]\.?(?![а-яё])){0,2})\s*[-–—,]?\s*((?:монт|газор|эгс|свар|мастер|электр|м-р|мр\b|итр)\S*.*)$/i);if(m&&/^\s*\d+\s*[.)]/.test(s)||m&&findEmp([m[1]],"").c.length)return{nm:(m[1]+m[2]).trim(),rest:m[3]};
+  m=s.match(new RegExp("^("+NMR+")\\s*-\\s*(.+)$"));if(m&&/^(монт|газор|эгс|свар|мастер|м-р|итр)/i.test(m[2]))return{nm:m[1],rest:m[2]};
   m=s.match(new RegExp("^\\d+\\s*[.)]\\s*("+NMR+")\\s*$"));if(m&&findEmp(m[1].split(/\s+/),"").c.length)return{nm:m[1],rest:""};return null};
  const loose=s=>{const t=s.replace(/^[\s\d.)•*·–—-]+/,"").trim();if(!t||/^(\d{2}-\d{4}|Сварщиков|Выход|ИТР)/i.test(t))return[];
   const parts=t.includes(",")||t.includes(";")?t.split(/\s*[,;]\s*/):[t],out=[];
   for(const q of parts){const m=q.match(/^([А-ЯЁа-яё][А-ЯЁа-яё-]+(?:\s+[А-ЯЁа-яё]\.?\s?[А-ЯЁа-яё]?\.?|\s+[А-ЯЁ][а-яё]+){0,2})(?:\s*[-–—(]\s*(.*?)\)?)?\s*$/);if(!m)return[];
    const tk=m[1].trim().split(/\s+/);if(!findEmp([tk[0]],"").c.length)return[];out.push({nm:m[1].trim(),rest:m[2]||""})}
   return out};
+ const setM=nm=>{nm=nm.trim();const sn=nm.split(/\s+/)[0].toLowerCase(),f=S.itrList.find(n=>n.toLowerCase().startsWith(sn));if(f)S.itr=f;else{addItr(nm);S.itr=nm}};
  const nextNB=i=>{for(let j=i+1;j<lines.length;j++)if(lines[j])return lines[j];return""};
  let cur=null,prevBlank=false;const newTask=(p,t)=>{p=cn(p);cur={p,t,w:[],k:"",n:0};tasks.push(cur)};
  lines.forEach((s,i)=>{if(!s){prevBlank=true;return}const pb=prevBlank;prevBlank=false;
   let m=s.match(/^Сварщиков:\s*(\d+)/i);if(m){if(cur&&!pb)cur.k=m[1];return}
-  const mi=s.match(/^ИТР\s*:?\s*(.+)$/i);if(mi){const nm=mi[1].trim(),sn=nm.split(/\s+/)[0].toLowerCase(),f=S.itrList.find(n=>n.toLowerCase().startsWith(sn));if(f)S.itr=f;else{addItr(nm);S.itr=nm}return}
+  const mi=s.match(/^(?:ИТР|Мастер|М-р|Мр)\.?\s*:?\s*(.+)$/i);if(mi){const nm=mi[1].trim(),sn=nm.split(/\s+/)[0].toLowerCase(),f=S.itrList.find(n=>n.toLowerCase().startsWith(sn));if(f)S.itr=f;else{addItr(nm);S.itr=nm}return}
   if(meta(s))return;
-  const pm=person(s);const doP=pm=>{const toks=pm.nm.trim().split(/\s+/),parts=pm.rest.split(/\s*-\s*/),prof=parts[0].replace(/[.\s]+$/,""),rest=parts.slice(1).join(" ");
+  const pm=person(s);const doP=pm=>{const toks=pm.nm.trim().split(/\s+/),parts=pm.rest.split(/\s+-\s*/),prof=parts[0].replace(/[.\s]+$/,""),rest=parts.slice(1).join(" ");
+   if(/^(м-р|мр\b|мастер|итр)/i.test(prof)){setM(pm.nm);return}
    const fe=findEmp(toks,prof),sn=fe.sn;
    if(/выходн|отпуск|больн/i.test(rest+" "+prof)){off.push(sn);return}
    if(!fe.c.length)unk.push(sn);else if(fe.c.length>1&&fe.px.length!=1)miss.push(sn);
