@@ -1,4 +1,4 @@
-const V="v2",CDN="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js",FILES=["./","index.html","manifest.json","apple-touch-icon.png","icon-192.png","icon-512.png"];
+const V="v3",CDN="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js",FILES=["./","index.html","manifest.json","apple-touch-icon.png","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil((async()=>{const c=await caches.open(V);await Promise.all(FILES.map(f=>c.add(f).catch(()=>{})));try{await c.put(CDN,await fetch(new Request(CDN,{mode:"no-cors"})))}catch(x){}self.skipWaiting()})())});
 self.addEventListener("activate",e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V)await caches.delete(k);await self.clients.claim()})())});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);

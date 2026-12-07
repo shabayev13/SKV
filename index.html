@@ -325,19 +325,8 @@ window.__introSound=function(){try{const AC=window.AudioContext||window.webkitAu
  const bus=(g)=>{const x=ac.createGain();x.gain.value=g;x.connect(out);x.connect(rv);return x};
  function swoosh(t,dur,f0,f1,vol){const s=ac.createBufferSource();s.buffer=nb;const bp=ac.createBiquadFilter();bp.type="bandpass";bp.Q.value=1.2;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);
   const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(bp);bp.connect(g);g.connect(bus(1));s.start(t);s.stop(t+dur+.05)}
- function bell(){}
- function bell0(t,f,vol,dec){[[1,1],[2.76,.35],[5.4,.15],[8.93,.06]].forEach(([m,a])=>{const o=ac.createOscillator();o.type="sine";o.frequency.value=f*m;const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dec/m*1.6);o.connect(g);g.connect(bus(1));o.start(t);o.stop(t+dec*2)})}
- function sparkles(t,dur,n,lo,hi,vol){for(let i=0;i<n;i++){const tt=t+Math.random()*dur,f=lo*Math.pow(hi/lo,Math.random());bell(tt,f,vol*(.4+Math.random()*.6),.35+Math.random()*.4)}}
- function pad(t,dur,fs,vol){fs.forEach(f=>{const o=ac.createOscillator();o.type="triangle";o.frequency.value=f;const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1200;const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.4);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(lp);lp.connect(g);g.connect(bus(1));o.start(t);o.stop(t+dur+.1)})}
- // сборка: шелест + нарастающие искры
- swoosh(T,1.9,500,5200,.22);sparkles(T+.3,1.6,26,2200,6200,.05);pad(T+.6,4.2,[220,277.18,329.63,440],.035);
- // логотип собран: мягкий удар + колокол
- const hit=T+1.75;{const o=ac.createOscillator();o.frequency.setValueAtTime(120,hit);o.frequency.exponentialRampToValueAtTime(48,hit+.6);const g=ac.createGain();g.gain.setValueAtTime(.35,hit);g.gain.exponentialRampToValueAtTime(.0001,hit+.9);o.connect(g);g.connect(bus(.8));o.start(hit);o.stop(hit+1)}
- bell(hit,880,.16,1.8);bell(hit+.02,1318.5,.09,1.6);
- // блик
- const sh=T+2.05;sparkles(sh,1.0,10,3500,8000,.045);bell(sh+.45,1760,.06,1.2);
- // рассыпание: ветер + искры
- const ds=T+3.85;swoosh(ds,2.2,4200,350,.26);sparkles(ds,1.8,34,1800,7000,.045);
+  swoosh(T,1.9,400,3800,.2);
+ swoosh(T+3.85,2.2,3200,300,.24);
  setTimeout(()=>{try{ac.close()}catch(e){}},9000);
  if(ac.state!=="running"){const un=()=>{ac.resume();removeEventListener("pointerdown",un,true)};addEventListener("pointerdown",un,true);ac.resume&&ac.resume()}
  window.__introAC=ac}catch(e){}};
