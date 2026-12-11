@@ -1,6 +1,6 @@
-const V="v3",CDN="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js",FILES=["./","index.html","manifest.json","apple-touch-icon.png","icon-192.png","icon-512.png"];
+const V="v4",CDN="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js",FILES=["./","index.html","manifest.json","apple-touch-icon.png","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil((async()=>{const c=await caches.open(V);await Promise.all(FILES.map(f=>c.add(f).catch(()=>{})));try{await c.put(CDN,await fetch(new Request(CDN,{mode:"no-cors"})))}catch(x){}self.skipWaiting()})())});
 self.addEventListener("activate",e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V)await caches.delete(k);await self.clients.claim()})())});
-self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
+self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.hostname.includes("open-meteo"))return;
  if(r.mode==="navigate"||u.pathname.endsWith("index.html")){e.respondWith((async()=>{try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000),n=await fetch(r,{signal:ctl.signal});clearTimeout(t);const c=await caches.open(V);c.put(r,n.clone());return n}catch(x){return (await caches.match(r))||(await caches.match("index.html"))||(await caches.match("./"))}})());return}
  e.respondWith((async()=>{const m=await caches.match(r);if(m)return m;try{const n=await fetch(r);if(n&&(n.ok||n.type==="opaque")){(await caches.open(V)).put(r,n.clone())}return n}catch(x){return m}})())});
