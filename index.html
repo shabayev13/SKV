@@ -207,7 +207,7 @@ $("#parse").onclick=()=>{try{const tx=norm($("#paste").value),miss=[],off=[],unk
   return out};
  const setM=nm=>{nm=nm.trim();const sn=nm.split(/\s+/)[0].toLowerCase(),f=S.itrList.find(n=>n.toLowerCase().startsWith(sn));if(f)S.itr=f;else{addItr(nm);S.itr=nm}};
  const nextNB=i=>{for(let j=i+1;j<lines.length;j++)if(lines[j])return lines[j];return""};
- const ABS=/больн|б\s*\/\s*л(?![а-яё])|б\\л|(?:^|[\s(,-])б\.?л\.?(?![а-яё])|межвахт|м\s*\/\s*в(?![а-яё])|уехал|отпуск|выходн|отгул|не\s+выш|домой|командир/i;let absMode=false;
+ const ABS=/больн|б\s*\/\s*л(?![а-яё])|б\\л|(?:^|[\s(,-])б\.?л\.?(?![а-яё])|межвахт|уволен|уволил|увольн|расч[её]т|м\s*\/\s*в(?![а-яё])|уехал|отпуск|выходн|отгул|не\s+выш|домой|командир/i;let absMode=false;
  let cur=null,prevBlank=false;const newTask=(p,t)=>{p=cn(p);cur={p,t,w:[],k:"",n:0};tasks.push(cur)};
  lines.forEach((s,i)=>{if(!s){prevBlank=true;absMode=false;return}const pb=prevBlank;prevBlank=false;
   const sn0=()=>{const t=s.replace(/^[\s\d.)•*·–—-]+/,"").split(/[\s:,;()]+/)[0]||"";return t};
@@ -235,7 +235,7 @@ $("#parse").onclick=()=>{try{const tx=norm($("#paste").value),miss=[],off=[],unk
  save();
  done("pr",crewNew.length,miss);const pr=$("#pr");
  if(unk.length)pr.textContent+=`. Нет в списке (впишите ФИО и таб. №): ${unk.join(", ")}`;
- if(off.length)pr.textContent+=`. Не добавлены (больничный, межвахта, выходной): ${off.join(", ")}`}catch(e){$("#pr").textContent="Ошибка: "+e.message}};
+ if(off.length)pr.textContent+=`. Не добавлены (больничный, межвахта, выходной, уволен): ${off.join(", ")}`}catch(e){$("#pr").textContent="Ошибка: "+e.message}};
 crew();
 const ORD=["ТХ3","ТХ8","ТХ4","ТХ5"];
 function slot(a){const m={};a.forEach(t=>{const key=t.p||("_"+Object.keys(m).length),o=m[key];if(!o)m[key]={...t};else{o.w=[o.w,t.w].filter(Boolean).join("\n");o.k=(o.k===""&&t.k==="")?"":String((+o.k||0)+(+t.k||0))}});
