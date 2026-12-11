@@ -160,7 +160,7 @@ function rt(){$("#tasks").replaceChildren();S.tasks.forEach((t,i)=>{const c=h("d
  if(k=="p"){const row=h("div");Object.assign(row.style,{display:"flex",gap:"6px"});e.style.flex="1";row.append(e,h("button",{className:"s",textContent:"Список",title:"Выбрать проект из списка",style:"padding:0 12px;font-size:14px",onclick:()=>{TGT=i;openP()}}));c.append(row);return}
  c.append(e)});$("#tasks").append(c)})}rt();$("#addt").onclick=()=>{S.tasks.push({p:"",t:"",w:"",k:""});save();rt();chk()};
 function tot(){const s=S.crew.reduce((a,m)=>a+(+m.h||0),0);$("#tot").textContent=`· ${S.crew.length} чел. · ${s} ч/ч`;chk()}
-function crew(){const w=$("#crew");w.replaceChildren();S.crew.forEach((m,i)=>{
+function crew(){try{const U=S.tasks.filter(t=>t.p||t.t||String(t.w||"").trim()),T0=U.length==1?U[0]:U.length==0?S.tasks[0]:null;if(T0&&S.crew.length&&T0.k!==String(S.crew.length)){T0.k=String(S.crew.length);setTimeout(()=>{try{rt()}catch(e){}},0)}}catch(e){}const w=$("#crew");w.replaceChildren();S.crew.forEach((m,i)=>{
  const g=h("div",{className:"g"});const nameIn=h("input");bind(nameIn,m,"n");nameIn.onfocus=()=>nameIn.dataset.o=m.n;nameIn.onchange=()=>rem(m,nameIn.dataset.o);const pr=h("input",{placeholder:"профессия"}),hr=h("input",{type:"number",inputMode:"decimal",placeholder:"ч/ч"}),tb=h("input",{inputMode:"numeric",placeholder:"таб. №"});
  bind(pr,m,"p");bind(hr,m,"h",tot);bind(tb,m,"t");pr.onchange=()=>rem(m);tb.onchange=()=>rem(m);g.append(pr,hr,tb);
  w.append(h("div",{className:"row"},h("div",{className:"nm"},h("span",{textContent:(i+1)+". "}),nameIn),h("button",{className:"x",textContent:"✕",onclick:()=>{S.crew.splice(i,1);save();crew()}}),g))});tot()}
@@ -233,7 +233,7 @@ $("#parse").onclick=()=>{try{const tx=norm($("#paste").value),miss=[],off=[],unk
  crewNew.sort((a,b)=>a.n.localeCompare(b.n,"ru"));
  S.crew=crewNew;S.obs="";
  {const pr0=[];const addPr=(p,u)=>{p=cn(p);if(!p)return;if(!pr0.some(x=>x.p==p))pr0.push({p,pu:u||puOfP(p)})};(tx.match(/\d{2}-\d{4}-[\d.]+-\d+(?:\.\d+)?\s*-?\s*КМ/gi)||[]).forEach(c=>addPr(c.replace(/\s+/g,"").replace(/(\d)КМ/i,"$1-КМ")));puIds(tx).forEach(u=>addPr(PUMAP[u]||puProj(u),u));S.rasP=pr0;if(pr0.length&&!S.tasks.some(t=>t.p||String(t.w||"").trim())){S.tasks=pr0.map(x=>({p:x.p,pu:x.pu,t:withPU("Монтаж м/к",x.p),w:"",k:"",n:""}));while(S.tasks.length<2)S.tasks.push({p:"",t:"",w:"",k:"",n:""});pr0.forEach(x=>addP(x.p));try{rt()}catch(e){}}}
- save();
+ autoK();save();try{rt()}catch(e){}
  done("pr",crewNew.length,miss);const pr=$("#pr");
  if(unk.length)pr.textContent+=`. Нет в списке (впишите ФИО и таб. №): ${unk.join(", ")}`;
  if(off.length)pr.textContent+=`. Не добавлены (больничный, межвахта, выходной, уволен): ${off.join(", ")}`}catch(e){$("#pr").textContent="Ошибка: "+e.message}};
@@ -243,24 +243,25 @@ function slot(a){const m={};a.forEach(t=>{const key=(t.p||("_"+Object.keys(m).le
  const r=Object.keys(m).sort((x,y)=>(ORD.indexOf(x)+1||9)-(ORD.indexOf(y)+1||9)).map(x=>m[x]);while(r.length<2)r.push({p:"",t:"",w:"",k:""});return r}
 function chk(){const k=S.tasks.reduce((a,t)=>a+(+t.k||0),0),o=+S.obs||0,n=S.crew.length,e=$("#chk"),ok=k+o==n;e.textContent=`Заданий: ${k} + наблюдающих: ${o} = ${k+o}; в бригаде: ${n}`+(ok?" ✓":" — не совпадает");e.style.color=ok?"":"#c0392b"}
 const fixW=w=>String(w||"").replace(/сборк[аиу]?\s*[\/,-]?\s*(?:и\s+)?разборк[аиу]?/gi,m=>/^С/.test(m)?"Монтаж/демонтаж":"монтаж/демонтаж").replace(/вышк[аиуе]?\s+тур[аы]?|вышек\s+тур|тур[аы]?\s+вышк[аиу]?/gi,"лесов Peri");
-const puIds=s=>{const o=[];(String(s||"").match(/(?:^|[^А-Яа-яЁёA-Za-z])ПУ\s*[-№#]?\s*\d+[\d.,\/\-А-Яа-я]*/g)||[]).forEach(m=>{const k="ПУ-"+m.replace(/^[^П]*ПУ\s*[-№#]?\s*/,"").replace(/[.,\-]+$/,"");if(!o.includes(k))o.push(k)});return o};
+const puIds=s=>{const o=[];(String(s||"").match(/(?:^|[^А-Яа-яЁёA-Za-z])[ПпPp][УуYy]\s*[-№#]?\s*\d+[\d.,\/\-А-Яа-я]*/g)||[]).forEach(m=>{const k="ПУ-"+m.replace(/^.*?[ПпPp][УуYy]\s*[-№#]?\s*/,"").replace(/[.,\-]+$/,"");if(!o.includes(k))o.push(k)});return o};
 const puProj=id=>{const n=String(id).replace(/^ПУ-/,"").match(/^\d+(?:\.\d+)?/);return n?cn("05-1943-2.2-"+n[0]+"-КМ"):""};
 const puOfP=p=>{const m=String(p||"").match(/-(\d+(?:\.\d+)?)-?КМ$/i);return m?"ПУ-"+m[1]:""},withPU=(t,p)=>{t=String(t||"");const u=puOfP(p);return u&&!/ПУ-/.test(t)?u+(t?". "+t:""):t};
+const autoK=()=>{const U=S.tasks.filter(t=>t.p||t.t||String(t.w||"").trim()),T0=U.length==1?U[0]:U.length==0?S.tasks[0]:null;if(T0&&S.crew.length)T0.k=String(S.crew.length)};
 let PUMAP={};try{PUMAP=JSON.parse(localStorage.getItem("skv_pu")||"{}")}catch(e){}
 const puLearn=()=>{let ch=0;S.tasks.forEach(t=>{const m=String(t.t||"").match(/^(ПУ-[^\s.,]+)\./);if(m&&t.p&&PUMAP[m[1]]!==t.p){PUMAP[m[1]]=t.p;ch=1}});if(ch)try{localStorage.setItem("skv_pu",JSON.stringify(PUMAP))}catch(e){}};
-function skvTask(w){const s=String(w||""),pu=[];(s.match(/(?:^|[^А-Яа-яЁёA-Za-z])ПУ\s*[-№#]?\s*\d+[\d.,\/\-А-Яа-я]*/g)||[]).forEach(m=>{const id=m.replace(/^[^П]*ПУ\s*[-№#]?\s*/,"").replace(/[.,\-]+$/,"");const k="ПУ-"+id;if(!pu.includes(k))pu.push(k)});
+function skvTask(w){const s=String(w||""),pu=[];(s.match(/(?:^|[^А-Яа-яЁёA-Za-z])[ПпPp][УуYy]\s*[-№#]?\s*\d+[\d.,\/\-А-Яа-я]*/g)||[]).forEach(m=>{const id=m.replace(/^.*?[ПпPp][УуYy]\s*[-№#]?\s*/,"").replace(/[.,\-]+$/,"");const k="ПУ-"+id;if(!pu.includes(k))pu.push(k)});
  const peri=/лес[аоу]|peri|пери|вышк|тур[аы]?\b/i.test(s),mk=/м\s*\/\s*к|металлоконстр|распорк|связ|балк|колонн|ферм|прогон|стойк|ригел|СГ\d|укрупн|монтаж(?![^\n]{0,25}лес)/i.test(s.replace(/[^\n]*лес[^\n]*/gi,m=>/распорк|связ|балк|колонн|ферм|м\s*\/\s*к/i.test(m)?m.replace(/лес[а-я]*\s*peri/gi,""):""));
  const act=[];if(mk||!peri)act.push("монтаж м/к");if(peri){const LL=(s.match(/[^\n]*лес[^\n]*/gi)||[]).join(" "),mon=/монтаж|сборк|установк/i.test(LL.replace(/монтаж\s*\/\s*демонтаж/gi,"монтаж демонтаж").replace(/демонтаж/gi,"")),dem=/демонтаж|разборк|снят/i.test(s.match(/[^\n]*лес[^\n]*/gi)?.join(" ")||"");act.push((mon&&!dem?"монтаж":!mon&&dem?"демонтаж":"монтаж/демонтаж")+" лесов Peri")}
  let t=act.join(", ");t=t[0].toUpperCase()+t.slice(1);return(pu.length?pu.join(", ")+". ":"")+t}
 $("#prep").onclick=()=>{try{const tx=norm($("#rep").value).replace(/[\t ]+/g," ").replace(/[,;(]? *на +выход[еа]? *[:\-]? *\d+ *(?:\/ *\d+)? *\)?/gi,""),a=[],PRE=[];let cur=null;
  tx.split("\n").map(s=>s.trim().replace(/^\d+[.)]\s+(?=\d{2}-\d{4})/,"").replace(/^[•*·]\s*/,"")).filter(Boolean).forEach(s=>{
   if(/^\d{2}-\d{4}-\S+/.test(s)){const f=s.split(/\s+/);let code=cn(f[0]);if(/^[KkКк][MmМм]$/.test(f[1]||""))code=cn(f[0]+" "+f[1]);addP(code,/ОБМ\d/.test(f[1]||"")?f[1]:"");cur={p:code,t:dt(code),w:[],k:"",pu:"",base:code};a.push(cur);return}
-  if(!cur){const i0=puIds(s);if(!i0.length){if(!/^(Расстановк|Выход|Мастер|ИТР|Смена|\d{2}\.\d{2})/i.test(s))PRE.push(s);return}const p0=PUMAP[i0[0]]||puProj(i0[0]);if(p0)addP(p0);cur={p:p0,t:"",w:PRE.splice(0),k:"",pu:i0[0],base:p0,auto:1};a.push(cur);if(!/^ПУ\s*[-№#]?\s*[\d.,\/\-А-Яа-я]+\s*:?$/i.test(s))cur.w.push(s);return}
-  const m=s.match(/^(?:Сварщиков|Монтажников|Газорезчиков|Рабочих|Человек|Людей|Кол-во(?: человек| людей)?)\s*[:\-]?\s*(\d+)/i);if(m){cur.k=m[1];return}const ids=puIds(s);if(ids.length==1&&ids[0]!==cur.pu){if(cur.pu||cur.w.length){const dp=puProj(ids[0]),np=PUMAP[ids[0]]||(cur.auto||S.projects.some(x=>x.c==dp)?dp:cur.base);if(cur.auto&&np)addP(np);const nb={p:np,t:"",w:[],k:"",pu:ids[0],base:cur.base,auto:cur.auto};a.push(nb);cur=nb}else{cur.pu=ids[0];if(PUMAP[ids[0]])cur.p=PUMAP[ids[0]]}}if(!/^ПУ\s*[-№#]?\s*[\d.,\/\-А-Яа-я]+\s*:?$/i.test(s))cur.w.push(s)});
+  if(!cur){const i0=puIds(s);if(!i0.length){if(!/^(Расстановк|Выход|Мастер|ИТР|Смена|\d{2}\.\d{2})/i.test(s))PRE.push(s);return}const p0=PUMAP[i0[0]]||puProj(i0[0]);if(p0)addP(p0);cur={p:p0,t:"",w:PRE.splice(0),k:"",pu:i0[0],base:p0,auto:1};a.push(cur);if(!/^[ПпPp][УуYy]\s*[-№#]?\s*[\d.,\/\-А-Яа-я]+\s*:?$/.test(s))cur.w.push(s);return}
+  const m=s.match(/^(?:Сварщиков|Монтажников|Газорезчиков|Рабочих|Человек|Людей|Кол-во(?: человек| людей)?)\s*[:\-]?\s*(\d+)/i);if(m){cur.k=m[1];return}const ids=puIds(s);if(ids.length==1&&ids[0]!==cur.pu){if(cur.pu||cur.w.length){const dp=puProj(ids[0]),np=PUMAP[ids[0]]||(cur.auto||S.projects.some(x=>x.c==dp)?dp:cur.base);if(cur.auto&&np)addP(np);const nb={p:np,t:"",w:[],k:"",pu:ids[0],base:cur.base,auto:cur.auto};a.push(nb);cur=nb}else{cur.pu=ids[0];if(PUMAP[ids[0]])cur.p=PUMAP[ids[0]]}}if(!/^[ПпPp][УуYy]\s*[-№#]?\s*[\d.,\/\-А-Яа-я]+\s*:?$/.test(s))cur.w.push(s)});
  if(!a.length&&PRE.length&&(S.rasP||[]).length){S.rasP.forEach((x,i)=>a.push({p:x.p,pu:x.pu,t:"",w:i==0?PRE.splice(0):[],k:"",base:x.p}))}
  a.forEach(t=>{t.w=fixW(t.w.join("\n"))});
  if(!a.length){$("#rr").textContent="Не нашёл ни одного проекта";return}
- S.tasks=slot(a);S.tasks.forEach(t=>{if(t.p||t.w)t.t=skvTask(((t.pu||puOfP(t.p))?(t.pu||puOfP(t.p))+"\n":"")+t.w)});save();done("rr",0,[])}catch(e){$("#rr").textContent="Ошибка: "+e.message}};
+ S.tasks=slot(a);autoK();S.tasks.forEach(t=>{if(t.p||t.w)t.t=skvTask(((t.pu||puOfP(t.p))?(t.pu||puOfP(t.p))+"\n":"")+t.w)});save();done("rr",0,[])}catch(e){$("#rr").textContent="Ошибка: "+e.message}};
 const pre=c=>c.replace(/-ТХ\d+.*$/,""),obmOf=c=>{const x=S.projects.find(p=>p.o&&pre(p.c)==pre(c));return x?x.o:""};
 function addP(c,o){c=cn(c);if(!c||S.projects.some(p=>p.c==c))return;S.projects.push({c,o:""});S.projects.sort((a,b)=>a.c.localeCompare(b.c));save();pj()}
 eml();
