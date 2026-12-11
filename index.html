@@ -301,7 +301,7 @@ async function exp(){const msg=$("#msg");msg.textContent="";countUse();try{puLea
  let U=T.filter(t=>t.p||t.t||t.w||t.k||t.n);if(!U.length)U=[{p:"",t:"",w:"",k:"",n:""}];
  {const NR=10,nU=U.length,base=Math.floor(NR/nU),rem=NR-base*nU;let r0=6;
  U.forEach((t,i)=>{const rows=base+(i<rem?1:0),r1=r0,r2=r0+rows-1;r0+=rows;SG.forEach(g=>box(g[0],g[1],r1,r2,ST[g[0]]));
-  set("B"+r1,(t.p||t.t||t.w)?i+1:null);set("C"+r1,t.p||null);set("D"+r1,t.t||null);set("F"+r1,t.w||null);set("I"+r1,t.k===""||t.k==null?null:+t.k);set("J"+r1,t.n||null);
+  set("B"+r1,(t.p||t.t||t.w)?i+1:null);set("C"+r1,t.p||null);set("D"+r1,t.t||null);set("F"+r1,t.w||null);set("I"+r1,U.length==1&&S.crew.length?S.crew.length:(t.k!==""&&t.k!=null?+t.k:null));set("J"+r1,t.n||null);
   const need=Math.max(ln(t.t,30),ln(t.w,44),ln(t.n,20),ln(t.p,22))*13+6,h=Math.max(need,34)/rows;for(let r=r1;r<=r2;r++)ws.getRow(r).height=h})}
  for(let r=18;r<=28;r++)["B","C","D","E","F","G","H","I","J","K"].forEach(c=>set(c+r,null));
  S.crew.forEach((m,i)=>{const Lf=i<11,r=18+(Lf?i:i-11),hh=m.h===""?null:+m.h,tb=/^\d+$/.test(m.t)?+m.t:m.t||null;
